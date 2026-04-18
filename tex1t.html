@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apology</title>
+
+<style>
+body{
+margin:0;
+font-family:Tahoma;
+background:#f5f5f2;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+overflow:hidden;
+}
+
+.screen{
+position:absolute;
+width:100%;
+height:100%;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+opacity:0;
+transition:0.7s;
+pointer-events:none;
+}
+
+.active{
+opacity:1;
+pointer-events:auto;
+}
+
+/* القلب */
+.heart{
+width:120px;
+height:120px;
+background:#fff;
+transform:rotate(45deg);
+animation:pulse 1.5s infinite;
+cursor:pointer;
+}
+.heart:before,
+.heart:after{
+content:"";
+position:absolute;
+width:120px;
+height:120px;
+background:#fff;
+border-radius:50%;
+}
+.heart:before{top:-60px;}
+.heart:after{left:-60px;}
+
+@keyframes pulse{
+0%,100%{transform:rotate(45deg) scale(1);}
+50%{transform:rotate(45deg) scale(1.1);}
+}
+
+/* العد */
+.count{
+font-size:80px;
+}
+
+/* الرسائل */
+.line{
+opacity:0;
+transition:1s;
+font-size:22px;
+margin:10px;
+}
+.show{opacity:1;}
+
+/* الكتاب */
+.book{
+display:flex;
+gap:20px;
+}
+
+.page{
+width:200px;
+height:250px;
+background:#fff;
+border:1px solid #ddd;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+.page img{
+width:100%;
+height:150px;
+object-fit:cover;
+}
+
+/* النهاية */
+button{
+padding:10px 20px;
+margin:10px;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<audio id="music" src="music.mp3" loop></audio>
+
+<!-- البداية -->
+<div id="intro" class="screen active">
+<div class="heart" onclick="start()"></div>
+<p>اضغط على القلب</p>
+</div>
+
+<!-- العد -->
+<div id="countdown" class="screen">
+<div id="num" class="count">3</div>
+<p id="msg"></p>
+</div>
+
+<!-- الاعتذار -->
+<div id="apology" class="screen">
+<div id="l1" class="line">أنا آسف..</div>
+<div id="l2" class="line">لم أكن أقصد مضايقتك.</div>
+<div id="l3" class="line">مكانتك في قلبي أكبر من أي خلاف.</div>
+</div>
+
+<!-- الكتاب -->
+<div id="book" class="screen">
+<div class="book">
+<div class="page">
+<img src="img1.jpg">
+<p>ذكرى جميلة</p>
+</div>
+
+<div class="page">
+<img src="img2.jpg">
+<p>ابتسامة</p>
+</div>
+</div>
+
+<div class="book">
+<div class="page">
+<img src="img3.jpg">
+<p>لحظة مميزة</p>
+</div>
+
+<div class="page">
+<img src="img4.jpg">
+<p>أجمل يوم</p>
+</div>
+</div>
+
+<button onclick="next()">التالي</button>
+</div>
+
+<!-- النهاية -->
+<div id="end" class="screen">
+<h2>هل ننسى ما حدث؟</h2>
+
+<button id="yes">نعم</button>
+<button id="no">أكيد</button>
+
+<p id="done"></p>
+</div>
+
+<script>
+
+let screens = {
+intro:document.getElementById("intro"),
+countdown:document.getElementById("countdown"),
+apology:document.getElementById("apology"),
+book:document.getElementById("book"),
+end:document.getElementById("end")
+};
+
+function show(s){
+for(let k in screens) screens[k].classList.remove("active");
+screens[s].classList.add("active");
+}
+
+function start(){
+document.getElementById("music").play();
+
+show("countdown");
+
+let n=3;
+let num=document.getElementById("num");
+
+let interval=setInterval(()=>{
+num.innerText=n;
+n--;
+
+if(n<0){
+clearInterval(interval);
+document.getElementById("msg").innerText="كنت أريد إخبارك بشيء..";
+
+setTimeout(()=>{
+show("apology");
+
+setTimeout(()=>l1.classList.add("show"),500);
+setTimeout(()=>l2.classList.add("show"),1500);
+setTimeout(()=>l3.classList.add("show"),2500);
+
+setTimeout(()=>show("book"),4500);
+
+},2000);
+}
+},1000);
+}
+
+function next(){
+show("end");
+}
+
+/* زر الهروب 😂 */
+let no=document.getElementById("no");
+
+no.onmouseover=()=>{
+no.style.position="absolute";
+no.style.top=Math.random()*300+"px";
+no.style.left=Math.random()*300+"px";
+};
+
+/* زر نعم */
+document.getElementById("yes").onclick=()=>{
+document.getElementById("done").innerText="شكراً ❤️";
+};
+
+</script>
+
+</body>
+</html>
