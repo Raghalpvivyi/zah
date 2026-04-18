@@ -3,20 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Apology</title>
+<title>Apology Pro</title>
 
 <style>
+*{margin:0;padding:0;box-sizing:border-box}
 body{
-margin:0;
-font-family:Tahoma;
-background:#f5f5f2;
-display:flex;
-justify-content:center;
-align-items:center;
-height:100vh;
+font-family:"Tahoma";
+background:linear-gradient(135deg,#f5f5f2,#eceae4);
 overflow:hidden;
 }
 
+/* شاشات */
 .screen{
 position:absolute;
 width:100%;
@@ -26,85 +23,120 @@ justify-content:center;
 align-items:center;
 flex-direction:column;
 opacity:0;
-transition:0.7s;
 pointer-events:none;
+transition:1s;
 }
+.active{opacity:1;pointer-events:auto}
 
-.active{
-opacity:1;
-pointer-events:auto;
-}
-
-/* القلب */
+/* قلب احترافي */
 .heart{
-width:120px;
-height:120px;
-background:#fff;
-transform:rotate(45deg);
-animation:pulse 1.5s infinite;
+width:150px;height:150px;
+position:relative;
 cursor:pointer;
+animation:pulse 1.8s infinite;
 }
-.heart:before,
-.heart:after{
+.heart:before,.heart:after{
 content:"";
 position:absolute;
-width:120px;
-height:120px;
-background:#fff;
+width:150px;height:150px;
+background:linear-gradient(45deg,#fff,#e8e3ff);
 border-radius:50%;
 }
-.heart:before{top:-60px;}
-.heart:after{left:-60px;}
+.heart:before{top:-75px;}
+.heart:after{left:-75px;}
+.heart{background:linear-gradient(45deg,#fff,#dcd6ff);transform:rotate(45deg)}
 
 @keyframes pulse{
-0%,100%{transform:rotate(45deg) scale(1);}
-50%{transform:rotate(45deg) scale(1.1);}
+0%,100%{transform:rotate(45deg) scale(1)}
+50%{transform:rotate(45deg) scale(1.15)}
 }
 
 /* العد */
 .count{
-font-size:80px;
+font-size:100px;
+font-weight:bold;
+animation:fade 1s infinite alternate;
 }
+@keyframes fade{from{opacity:.5}to{opacity:1}}
 
-/* الرسائل */
+/* النص */
 .line{
 opacity:0;
+transform:translateY(20px);
 transition:1s;
-font-size:22px;
+font-size:26px;
 margin:10px;
 }
-.show{opacity:1;}
+.show{
+opacity:1;
+transform:translateY(0);
+}
 
 /* الكتاب */
 .book{
-display:flex;
-gap:20px;
+perspective:2000px;
+width:90%;
+max-width:900px;
+height:400px;
+position:relative;
 }
 
 .page{
-width:200px;
-height:250px;
+position:absolute;
+width:50%;
+height:100%;
 background:#fff;
 border:1px solid #ddd;
+overflow:hidden;
+transform-origin:left;
+transition:1s;
 display:flex;
 flex-direction:column;
-justify-content:center;
 align-items:center;
+justify-content:center;
 }
 
 .page img{
 width:100%;
-height:150px;
+height:70%;
 object-fit:cover;
+}
+
+.page:nth-child(even){
+left:50%;
+transform-origin:right;
+}
+
+.flipped{
+transform:rotateY(-180deg);
 }
 
 /* النهاية */
 button{
-padding:10px 20px;
-margin:10px;
+padding:12px 25px;
+font-size:18px;
+border:none;
 cursor:pointer;
+margin:10px;
+border-radius:10px;
+transition:.3s;
 }
 
+#yes:hover{
+transform:scale(1.2);
+background:#d8c27a;
+}
+
+#no{
+position:relative;
+}
+
+/* رسالة */
+#done{
+margin-top:20px;
+font-size:22px;
+color:#444;
+}
 </style>
 </head>
 
@@ -132,74 +164,56 @@ cursor:pointer;
 </div>
 
 <!-- الكتاب -->
-<div id="book" class="screen">
-<div class="book">
-<div class="page">
-<img src="img1.jpg">
-<p>ذكرى جميلة</p>
+<div id="bookScreen" class="screen">
+<div class="book" id="book">
+<div class="page"><img src="img1.jpg"><p>ذكرى 1</p></div>
+<div class="page"><img src="img2.jpg"><p>ذكرى 2</p></div>
+<div class="page"><img src="img3.jpg"><p>ذكرى 3</p></div>
+<div class="page"><img src="img4.jpg"><p>ذكرى 4</p></div>
+<div class="page"><img src="img5.jpg"><p>ذكرى 5</p></div>
+<div class="page"><img src="img6.jpg"><p>ذكرى 6</p></div>
 </div>
 
-<div class="page">
-<img src="img2.jpg">
-<p>ابتسامة</p>
-</div>
-</div>
-
-<div class="book">
-<div class="page">
-<img src="img3.jpg">
-<p>لحظة مميزة</p>
-</div>
-
-<div class="page">
-<img src="img4.jpg">
-<p>أجمل يوم</p>
-</div>
-</div>
-
-<button onclick="next()">التالي</button>
+<button onclick="flip()">تقليب الصفحة</button>
+<button onclick="end()">إنهاء</button>
 </div>
 
 <!-- النهاية -->
-<div id="end" class="screen">
+<div id="endScreen" class="screen">
 <h2>هل ننسى ما حدث؟</h2>
-
 <button id="yes">نعم</button>
-<button id="no">أكيد</button>
-
-<p id="done"></p>
+<button id="no">لا</button>
+<div id="done"></div>
 </div>
 
 <script>
 
-let screens = {
-intro:document.getElementById("intro"),
-countdown:document.getElementById("countdown"),
-apology:document.getElementById("apology"),
-book:document.getElementById("book"),
-end:document.getElementById("end")
+let screens={
+intro:intro,
+countdown:countdown,
+apology:apology,
+bookScreen:bookScreen,
+endScreen:endScreen
 };
 
 function show(s){
-for(let k in screens) screens[k].classList.remove("active");
+for(let i in screens) screens[i].classList.remove("active");
 screens[s].classList.add("active");
 }
 
+/* البداية */
 function start(){
-document.getElementById("music").play();
-
+music.play();
 show("countdown");
 
 let n=3;
-let num=document.getElementById("num");
-
-let interval=setInterval(()=>{
+let i=setInterval(()=>{
 num.innerText=n;
 n--;
 
 if(n<0){
-clearInterval(interval);
-document.getElementById("msg").innerText="كنت أريد إخبارك بشيء..";
+clearInterval(i);
+msg.innerText="كنت أريد إخبارك بشيء..";
 
 setTimeout(()=>{
 show("apology");
@@ -208,29 +222,39 @@ setTimeout(()=>l1.classList.add("show"),500);
 setTimeout(()=>l2.classList.add("show"),1500);
 setTimeout(()=>l3.classList.add("show"),2500);
 
-setTimeout(()=>show("book"),4500);
+setTimeout(()=>show("bookScreen"),4500);
 
 },2000);
 }
 },1000);
 }
 
-function next(){
-show("end");
+/* تقليب الصفحات */
+let pages=document.querySelectorAll(".page");
+let index=0;
+
+function flip(){
+if(index<pages.length){
+pages[index].classList.add("flipped");
+index++;
+}
 }
 
-/* زر الهروب 😂 */
-let no=document.getElementById("no");
+/* نهاية */
+function end(){
+show("endScreen");
+}
 
+/* زر الهروب */
 no.onmouseover=()=>{
 no.style.position="absolute";
-no.style.top=Math.random()*300+"px";
-no.style.left=Math.random()*300+"px";
+no.style.top=Math.random()*400+"px";
+no.style.left=Math.random()*400+"px";
 };
 
 /* زر نعم */
-document.getElementById("yes").onclick=()=>{
-document.getElementById("done").innerText="شكراً ❤️";
+yes.onclick=()=>{
+done.innerText="شكراً لأنك سامحتني ❤️";
 };
 
 </script>
